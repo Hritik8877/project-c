@@ -1,5 +1,10 @@
 import mongoose from 'mongoose';
 
+const omitLegacySection = (_document, value) => {
+  delete value.section;
+  return value;
+};
+
 const studyMaterialSchema = new mongoose.Schema(
   {
     title: {
@@ -23,12 +28,6 @@ const studyMaterialSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Grade is required'],
       enum: ['6', '7', '8', '9', '10', '11', '12'],
-    },
-    section: {
-      type: String,
-      uppercase: true,
-      trim: true,
-      default: 'ALL',
     },
     subject: {
       type: String,
@@ -54,12 +53,12 @@ const studyMaterialSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
+    toJSON: { virtuals: true, transform: omitLegacySection },
+    toObject: { virtuals: true, transform: omitLegacySection },
   }
 );
 
-studyMaterialSchema.index({ grade: 1, section: 1, subject: 1 });
+studyMaterialSchema.index({ grade: 1, subject: 1 });
 studyMaterialSchema.index({ teacherId: 1, createdAt: -1 });
 studyMaterialSchema.index({ subject: 1, chapter: 1 });
 studyMaterialSchema.index({ title: 'text', description: 'text', subject: 'text', chapter: 'text' });

@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 
 export const registerStudent = async (req, res, next) => {
   try {
-    const { name, email, phone, password, studentId, grade, section } = req.body;
+    const { name, email, phone, password, studentId, grade } = req.body;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -21,7 +21,6 @@ export const registerStudent = async (req, res, next) => {
       role: 'student',
       studentId: studentId || `STU${Date.now()}`,
       grade,
-      section: section.toUpperCase(),
     });
 
     sendWelcomeEmail(email, name, 'student').catch((err) =>
@@ -47,7 +46,6 @@ export const registerStudent = async (req, res, next) => {
           role: user.role,
           studentId: user.studentId,
           grade: user.grade,
-          section: user.section,
           profileImage: user.profileImage,
         },
         accessToken,
@@ -154,7 +152,6 @@ export const login = async (req, res, next) => {
           studentId: user.studentId,
           teacherId: user.teacherId,
           grade: user.grade,
-          section: user.section,
           subjects: user.subjects,
           isActive: user.isActive,
         },

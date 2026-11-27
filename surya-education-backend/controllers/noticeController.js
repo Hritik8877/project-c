@@ -7,7 +7,7 @@ import { sendExpoPushNotifications } from '../services/notificationService.js';
 export const createNotice = async (req, res, next) => {
   try {
     const {
-      title, description, category, targetGrades, targetSections,
+      title, description, category, targetGrades,
       priority, publishDate, expiryDate, isPinned,
     } = req.body;
 
@@ -17,7 +17,6 @@ export const createNotice = async (req, res, next) => {
       category,
       teacherId: req.user._id,
       targetGrades: targetGrades || ['ALL'],
-      targetSections: targetSections || ['ALL'],
       priority: priority || 'medium',
       publishDate: publishDate ? new Date(publishDate) : new Date(),
       expiryDate: expiryDate ? new Date(expiryDate) : undefined,
@@ -31,13 +30,9 @@ export const createNotice = async (req, res, next) => {
 
     const filter = { role: 'student', isActive: true };
     const targetGradesArr = Array.isArray(targetGrades) ? targetGrades : [targetGrades];
-    const targetSectionsArr = Array.isArray(targetSections) ? targetSections : [targetSections];
 
     if (!targetGradesArr.includes('ALL')) {
       filter.grade = { $in: targetGradesArr };
-    }
-    if (!targetSectionsArr.includes('ALL')) {
-      filter.section = { $in: targetSectionsArr.map((s) => s.toUpperCase()) };
     }
 
     const students = await User.find(filter).select('_id expoPushToken');
@@ -89,7 +84,6 @@ export const getNotices = async (req, res, next) => {
     } else {
       filter.$and = [
         { $or: [{ targetGrades: 'ALL' }, { targetGrades: { $in: [req.user.grade] } }] },
-        { $or: [{ targetSections: 'ALL' }, { targetSections: { $in: [req.user.section?.toUpperCase()] } }] },
       ];
     }
 

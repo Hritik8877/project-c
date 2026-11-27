@@ -13,8 +13,9 @@ const googleOAuthTokensSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const omitLegacyRollNumber = (_document, value) => {
+const omitLegacyFields = (_document, value) => {
   delete value.rollNumber;
+  delete value.section;
   return value;
 };
 
@@ -55,7 +56,6 @@ const userSchema = new mongoose.Schema(
     profileImagePublicId: { type: String, default: null },
     studentId: { type: String, sparse: true, unique: true },
     grade: { type: String, enum: ['6', '7', '8', '9', '10', '11', '12'] },
-    section: { type: String, uppercase: true, trim: true },
     teacherId: { type: String, sparse: true, unique: true },
     subjects: [{ type: String, trim: true }],
     googleTokens: { type: googleOAuthTokensSchema, select: false },
@@ -68,14 +68,13 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true, transform: omitLegacyRollNumber },
-    toObject: { virtuals: true, transform: omitLegacyRollNumber },
+    toJSON: { virtuals: true, transform: omitLegacyFields },
+    toObject: { virtuals: true, transform: omitLegacyFields },
   }
 );
 
 userSchema.index({ email: 1 });
 userSchema.index({ role: 1 });
-userSchema.index({ grade: 1, section: 1 });
 userSchema.index({ studentId: 1 }, { sparse: true });
 userSchema.index({ teacherId: 1 }, { sparse: true });
 

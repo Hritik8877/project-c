@@ -22,7 +22,6 @@ export const registerStudentRules = [
     return true;
   }),
   body('grade').isIn(['6', '7', '8', '9', '10', '11', '12']).withMessage('Valid grade required'),
-  body('section').trim().notEmpty().withMessage('Section is required'),
 ];
 
 export const registerTeacherRules = [
@@ -108,7 +107,6 @@ export const liveClassRules = [
 export const onlineTestRules = [
   body('title').trim().notEmpty().withMessage('Title is required'),
   body('grade').isIn(['6', '7', '8', '9', '10', '11', '12']).withMessage('Valid grade required'),
-  body('section').trim().notEmpty().withMessage('Section is required'),
   body('subject').trim().notEmpty().withMessage('Subject is required'),
   body('totalMarks').isInt({ min: 1 }).withMessage('Total marks must be a positive integer'),
   body('passingMarks')

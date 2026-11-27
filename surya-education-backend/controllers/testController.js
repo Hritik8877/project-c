@@ -37,7 +37,7 @@ const getQuestionValidationError = (question) => {
 export const createTest = async (req, res, next) => {
   try {
     const {
-      title, description, grade, section, subject,
+      title, description, grade, subject,
       totalMarks, passingMarks, duration, startTime, endTime, instructions,
     } = req.body;
 
@@ -46,7 +46,6 @@ export const createTest = async (req, res, next) => {
       description,
       teacherId: req.user._id,
       grade,
-      section: section.toUpperCase(),
       subject,
       totalMarks,
       passingMarks,
@@ -167,7 +166,6 @@ export const publishTest = async (req, res, next) => {
     const students = await User.find({
       role: 'student',
       grade: test.grade,
-      section: test.section,
       isActive: true,
     }).select('_id expoPushToken');
 
@@ -212,7 +210,6 @@ export const getTests = async (req, res, next) => {
       if (status) filter.status = status;
     } else {
       filter.grade = req.user.grade;
-      filter.section = req.user.section.toUpperCase();
       filter.status = { $in: ['published', 'active', 'completed'] };
     }
 
@@ -264,7 +261,7 @@ export const getTestById = async (req, res, next) => {
     if (!test) return res.status(404).json({ success: false, message: 'Test not found.' });
 
     if (req.user.role === 'student') {
-      if (test.grade !== req.user.grade || test.section !== req.user.section.toUpperCase()) {
+      if (test.grade !== req.user.grade) {
         return res.status(403).json({ success: false, message: 'Access denied.' });
       }
       if (!['published', 'active', 'completed'].includes(test.status)) {
@@ -291,7 +288,7 @@ export const startTest = async (req, res, next) => {
     const test = await OnlineTest.findById(req.params.id).populate('teacherId', 'name');
     if (!test) return res.status(404).json({ success: false, message: 'Test not found.' });
 
-    if (test.grade !== req.user.grade || test.section !== req.user.section.toUpperCase()) {
+    if (test.grade !== req.user.grade) {
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }
 
@@ -336,7 +333,7 @@ export const submitTest = async (req, res, next) => {
     const test = await OnlineTest.findById(req.params.id);
     if (!test) return res.status(404).json({ success: false, message: 'Test not found.' });
 
-    if (test.grade !== req.user.grade || test.section !== req.user.section.toUpperCase()) {
+    if (test.grade !== req.user.grade) {
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }
 
@@ -472,7 +469,7 @@ export const submitTest = async (req, res, next) => {
 export const getResults = async (req, res, next) => {
   try {
     const test = await OnlineTest.findById(req.params.id).select(
-      'title subject grade section totalMarks passingMarks teacherId questions._id questions.questionText questions.marks'
+      'title subject grade totalMarks passingMarks teacherId questions._id questions.questionText questions.marks'
     );
     if (!test) return res.status(404).json({ success: false, message: 'Test not found.' });
 
@@ -487,7 +484,7 @@ export const getResults = async (req, res, next) => {
     }
 
     const submissions = await TestSubmission.find({ testId: req.params.id })
-      .populate('studentId', 'name email studentId grade section')
+      .populate('studentId', 'name email studentId grade')
       .sort({ submittedAt: -1 });
 
     const gradedSubmissions = submissions.filter((submission) =>

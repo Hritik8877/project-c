@@ -10,7 +10,7 @@ export const uploadMaterial = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'File is required.' });
     }
 
-    const { title, description, subject, grade, section, chapter, materialType } = req.body;
+    const { title, description, subject, grade, chapter, materialType } = req.body;
     const ext = req.file.originalname.split('.').pop().toLowerCase();
 
     const material = await StudyMaterial.create({
@@ -18,7 +18,6 @@ export const uploadMaterial = async (req, res, next) => {
       description,
       teacherId: req.user._id,
       grade,
-      section: section ? section.toUpperCase() : 'ALL',
       subject,
       chapter,
       materialType: materialType || 'notes',
@@ -34,7 +33,6 @@ export const uploadMaterial = async (req, res, next) => {
       role: 'student',
       grade,
       isActive: true,
-      ...(section && section !== 'ALL' ? { section: section.toUpperCase() } : {}),
     };
 
     const students = await User.find(studentFilter).select('_id expoPushToken');
@@ -74,7 +72,7 @@ export const uploadMaterial = async (req, res, next) => {
 
 export const getMaterials = async (req, res, next) => {
   try {
-    const { page = 1, limit = 20, subject, chapter, grade, section, search } = req.query;
+    const { page = 1, limit = 20, subject, chapter, grade, search } = req.query;
     const skip = (page - 1) * limit;
 
     const filter = { isActive: true };
@@ -84,12 +82,10 @@ export const getMaterials = async (req, res, next) => {
       if (grade) filter.grade = grade;
     } else {
       filter.grade = req.user.grade;
-      filter.$or = [{ section: req.user.section.toUpperCase() }, { section: 'ALL' }];
     }
 
     if (subject) filter.subject = { $regex: subject, $options: 'i' };
     if (chapter) filter.chapter = { $regex: chapter, $options: 'i' };
-    if (section && req.user.role === 'teacher') filter.section = section.toUpperCase();
 
     if (search) {
       filter.$and = filter.$and || [];
@@ -135,9 +131,6 @@ export const getMaterialById = async (req, res, next) => {
       if (material.grade !== req.user.grade) {
         return res.status(403).json({ success: false, message: 'Access denied.' });
       }
-      if (material.section !== 'ALL' && material.section !== req.user.section.toUpperCase()) {
-        return res.status(403).json({ success: false, message: 'Access denied.' });
-      }
     }
 
     await StudyMaterial.findByIdAndUpdate(req.params.id, { $inc: { downloadCount: 1 } });
@@ -162,7 +155,7 @@ export const updateMaterial = async (req, res, next) => {
 
     const updated = await StudyMaterial.findByIdAndUpdate(
       req.params.id,
-      { ...req.body, section: req.body.section ? req.body.section.toUpperCase() : material.section },
+      req.body,
       { new: true, runValidators: true }
     ).populate('teacherId', 'name email profileImage');
 

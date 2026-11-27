@@ -1,5 +1,10 @@
 import mongoose from 'mongoose';
 
+const omitLegacyTargetSections = (_document, value) => {
+  delete value.targetSections;
+  return value;
+};
+
 const noticeSchema = new mongoose.Schema(
   {
     title: {
@@ -29,7 +34,6 @@ const noticeSchema = new mongoose.Schema(
       enum: ['6', '7', '8', '9', '10', '11', '12', 'ALL'],
       default: ['ALL'],
     },
-    targetSections: { type: [String], default: ['ALL'] },
     priority: {
       type: String,
       enum: ['low', 'medium', 'high', 'urgent'],
@@ -51,13 +55,12 @@ const noticeSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
+    toJSON: { virtuals: true, transform: omitLegacyTargetSections },
+    toObject: { virtuals: true, transform: omitLegacyTargetSections },
   }
 );
 
 noticeSchema.index({ targetGrades: 1, publishDate: -1 });
-noticeSchema.index({ targetSections: 1, publishDate: -1 });
 noticeSchema.index({ teacherId: 1, createdAt: -1 });
 noticeSchema.index({ isPinned: 1, priority: 1, publishDate: -1 });
 noticeSchema.index({ title: 'text', description: 'text' });

@@ -42,7 +42,7 @@ const seedDatabase = async () => {
       subjects: ['Chemistry', 'Biology'],
     });
 
-    const student10A = await User.create({
+    const student10 = await User.create({
       name: 'Aarav Patel',
       email: 'aarav@suryaeducation.com',
       phone: '9876543220',
@@ -50,7 +50,6 @@ const seedDatabase = async () => {
       role: 'student',
       studentId: 'STU1001',
       grade: '10',
-      section: 'A',
     });
 
     await User.create({
@@ -61,7 +60,6 @@ const seedDatabase = async () => {
       role: 'student',
       studentId: 'STU1002',
       grade: '10',
-      section: 'A',
     });
 
     await User.create({
@@ -72,7 +70,6 @@ const seedDatabase = async () => {
       role: 'student',
       studentId: 'STU0901',
       grade: '9',
-      section: 'A',
     });
 
     const now = new Date();
@@ -113,7 +110,6 @@ const seedDatabase = async () => {
         description: 'Comprehensive handwritten notes with solved examples.',
         teacherId: teacher1._id,
         grade: '10',
-        section: 'A',
         subject: 'Mathematics',
         chapter: 'Chapter 4: Quadratic Equations',
         materialType: 'notes',
@@ -125,7 +121,6 @@ const seedDatabase = async () => {
         description: 'Practice balancing equations for Class 10.',
         teacherId: teacher2._id,
         grade: '10',
-        section: 'ALL',
         subject: 'Chemistry',
         chapter: 'Chapter 1: Chemical Reactions',
         materialType: 'assignment',
@@ -139,7 +134,6 @@ const seedDatabase = async () => {
       description: 'Covers Quadratic Equations and Linear Equations.',
       teacherId: teacher1._id,
       grade: '10',
-      section: 'A',
       subject: 'Mathematics',
       totalMarks: 10,
       passingMarks: 4,
@@ -176,7 +170,6 @@ const seedDatabase = async () => {
         category: 'examination',
         teacherId: teacher1._id,
         targetGrades: ['10'],
-        targetSections: ['ALL'],
         priority: 'urgent',
         isPinned: true,
       },
@@ -186,15 +179,14 @@ const seedDatabase = async () => {
         category: 'events',
         teacherId: teacher2._id,
         targetGrades: ['ALL'],
-        targetSections: ['ALL'],
         priority: 'medium',
       },
     ]);
 
     await Notification.create({
-      userId: student10A._id,
+      userId: student10._id,
       title: '🎓 Welcome to Surya Education',
-      message: 'Your Class 10-A dashboard is ready. Check your upcoming live classes and tests!',
+      message: 'Your Class 10 dashboard is ready. Check your upcoming live classes and tests!',
       type: 'account',
     });
 

@@ -42,7 +42,6 @@ const sendClassReminders = cron.schedule(
         const students = await User.find({
           role: 'student',
           grade: cls.grade,
-          section: cls.section,
           isActive: true,
         }).select('_id expoPushToken');
 

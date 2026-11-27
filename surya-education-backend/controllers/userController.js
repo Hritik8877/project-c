@@ -8,12 +8,11 @@ import { deleteFromCloudinary } from '../config/cloudinary.js';
 
 export const getStudents = async (req, res, next) => {
   try {
-    const { page = 1, limit = 20, grade, section, search } = req.query;
+    const { page = 1, limit = 20, grade, search } = req.query;
     const skip = (page - 1) * limit;
 
     const filter = { role: 'student', isActive: true };
     if (grade) filter.grade = grade;
-    if (section) filter.section = section.toUpperCase();
 
     if (search) {
       filter.$or = [
@@ -26,7 +25,7 @@ export const getStudents = async (req, res, next) => {
     const [students, total] = await Promise.all([
       User.find(filter)
         .select('-password -refreshToken -googleTokens -expoPushToken')
-        .sort({ grade: 1, section: 1 })
+        .sort({ grade: 1 })
         .skip(skip)
         .limit(parseInt(limit)),
       User.countDocuments(filter),
@@ -60,7 +59,7 @@ export const getStudentById = async (req, res, next) => {
 export const getStudentPerformance = async (req, res, next) => {
   try {
     const student = await User.findOne({ _id: req.params.id, role: 'student' })
-      .select('name email studentId grade section');
+      .select('name email studentId grade');
 
     if (!student) return res.status(404).json({ success: false, message: 'Student not found.' });
 
@@ -68,7 +67,7 @@ export const getStudentPerformance = async (req, res, next) => {
       studentId: req.params.id,
       status: { $in: ['submitted', 'evaluated', 'result_published'] },
     })
-      .populate('testId', 'title subject grade section totalMarks')
+      .populate('testId', 'title subject grade totalMarks')
       .sort({ submittedAt: -1 });
 
     const stats = {
@@ -176,21 +175,19 @@ export const getStudentDashboardStats = async (req, res, next) => {
   try {
     const now = new Date();
     const grade = req.user.grade;
-    const section = req.user.section?.toUpperCase();
 
     const [upcomingClasses, recentMaterials, upcomingTests, recentNotices, submissions] = await Promise.all([
-      LiveClass.find({ grade, section, startTime: { $gte: now } })
+      LiveClass.find({ grade, startTime: { $gte: now } })
         .sort({ startTime: 1 }).limit(3).populate('teacherId', 'name profileImage'),
-      StudyMaterial.find({ grade, $or: [{ section }, { section: 'ALL' }], isActive: true })
+      StudyMaterial.find({ grade, isActive: true })
         .sort({ createdAt: -1 }).limit(5).populate('teacherId', 'name'),
-      OnlineTest.find({ grade, section, status: { $in: ['published', 'active'] } })
+      OnlineTest.find({ grade, status: { $in: ['published', 'active'] } })
         .select('-questions.correctAnswer -questions.options.isCorrect')
         .sort({ startTime: 1 }).limit(3).populate('teacherId', 'name'),
       Notice.find({
         isActive: true,
         publishDate: { $lte: now },
         $or: [{ targetGrades: 'ALL' }, { targetGrades: grade }],
-        $and: [{ $or: [{ targetSections: 'ALL' }, { targetSections: section }] }],
       }).sort({ isPinned: -1, publishDate: -1 }).limit(5).populate('teacherId', 'name'),
       TestSubmission.find({ studentId: req.user._id, status: { $ne: 'in_progress' } })
         .populate('testId', 'title subject').sort({ submittedAt: -1 }).limit(3),

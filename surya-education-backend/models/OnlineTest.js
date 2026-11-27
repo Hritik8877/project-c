@@ -1,5 +1,10 @@
 import mongoose from 'mongoose';
 
+const omitLegacySection = (_document, value) => {
+  delete value.section;
+  return value;
+};
+
 const questionSchema = new mongoose.Schema({
   type: {
     type: String,
@@ -47,12 +52,6 @@ const onlineTestSchema = new mongoose.Schema(
       required: [true, 'Grade is required'],
       enum: ['6', '7', '8', '9', '10', '11', '12'],
     },
-    section: {
-      type: String,
-      required: [true, 'Section is required'],
-      uppercase: true,
-      trim: true,
-    },
     subject: { type: String, required: [true, 'Subject is required'], trim: true },
     totalMarks: { type: Number, required: [true, 'Total marks are required'], min: 1 },
     passingMarks: { type: Number, required: [true, 'Passing marks are required'] },
@@ -72,12 +71,12 @@ const onlineTestSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
+    toJSON: { virtuals: true, transform: omitLegacySection },
+    toObject: { virtuals: true, transform: omitLegacySection },
   }
 );
 
-onlineTestSchema.index({ grade: 1, section: 1, startTime: 1 });
+onlineTestSchema.index({ grade: 1, startTime: 1 });
 onlineTestSchema.index({ teacherId: 1, status: 1 });
 
 onlineTestSchema.virtual('computedStatus').get(function () {
