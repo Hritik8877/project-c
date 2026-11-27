@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
+import { randomBytes } from 'node:crypto';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -26,8 +27,9 @@ const studyMaterialStorage = new CloudinaryStorage({
     return {
       folder: 'surya-education/materials',
       resource_type: resourceType,
-      use_filename: true,
-      unique_filename: true,
+      ...(resourceType === 'raw'
+        ? { public_id: `material_${randomBytes(12).toString('hex')}.${ext}` }
+        : { use_filename: true, unique_filename: true }),
     };
   },
 });
